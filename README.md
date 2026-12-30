@@ -71,7 +71,7 @@ The supplier endpoints accept a scenario query parameter for manual testing:
 - a-cheaper, b-cheaper, same
 - a-fails, b-fails, both-fail
 - a-empty, b-empty, both-empty
-- a-slow, b-slow
+- a-slow, b-slow, both-slow
 - a-retry (Supplier A fails twice, then succeeds)
 
 Example: http://localhost:4000/supplierA/hotels?scenario=a-cheaper

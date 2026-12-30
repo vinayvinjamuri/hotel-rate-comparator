@@ -38,8 +38,10 @@ async function run() {
   assert.match(r.body.error, /Both hotel suppliers failed/);
   r = await search("a-retry");
   assert.equal(r.body.hotel.supplier, "Supplier A", "Supplier A should succeed on its third attempt");
+  const slowStartedAt = Date.now();
   r = await search("a-slow");
   assert.equal(r.body.hotel.supplier, "Supplier B", "fast supplier should be used when A times out");
+  assert.ok(Date.now() - slowStartedAt < 5500, "the slow supplier must not hold up the workflow beyond five seconds");
 
   const started = await fetch(`${base}/api/search-hotels`, {
     method: "POST", headers: { "content-type": "application/json" },
@@ -49,6 +51,8 @@ async function run() {
   await new Promise(resolve => setTimeout(resolve, 150));
   const cancelled = await fetch(`${base}/api/search-hotels/${workflowId}`, { method: "DELETE" });
   assert.equal(cancelled.status, 202, "workflow cancellation should be accepted");
+  const cancelledResult = await fetch(`${base}/api/search-hotels/${workflowId}`);
+  assert.equal(cancelledResult.status, 502, "cancelled workflow must not return a hotel result");
   console.log("PASS: 12 Temporal workflow integration scenarios");
 }
 run().catch(error => { console.error(error); process.exit(1); });
